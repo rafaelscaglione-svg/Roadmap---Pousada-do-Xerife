@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0d0a;
+    --surface: #1a1612;
+    --surface2: #221e19;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-pale: #3d2f10;
+    --cream: #f0e8d5;
+    --muted: #7a6f60;
+    --success: #5a9a6a;
+    --warn: #c97a3a;
+    --danger: #c95a5a;
+    --blue: #5a80c9;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--cream);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1a1510 0%, #0f0d0a 60%);
+    border-bottom: 1px solid var(--gold-pale);
+    padding: 28px 32px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    right: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 64px;
+    height: 64px;
+    background-image: url('./72363da7-3043-4eda-877f-945934924d51.webp');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.9;
+  }
+  .header-badge { font-size: 10px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .header h1 { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 900; color: var(--cream); line-height: 1.1; }
+  .header h1 span { color: var(--gold); }
+  .header-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  .summary { display: flex; gap: 12px; padding: 16px 32px; background: var(--surface); border-bottom: 1px solid var(--gold-pale); flex-wrap: wrap; }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat-val { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--gold); }
+  .stat-lbl { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .stat-divider { width: 1px; background: var(--gold-pale); margin: 0 8px; }
+  .overall-bar { flex: 1; min-width: 180px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .overall-bar-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .bar-track { height: 6px; background: var(--gold-pale); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); transition: width 0.8s cubic-bezier(.4,0,.2,1); }
+
+  .tabs { display: flex; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--gold-pale); overflow-x: auto; }
+  .tab { padding: 12px 18px; font-size: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.2s; }
+  .tab:hover { color: var(--cream); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .content { padding: 24px 32px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .timeline { position: relative; }
+  .timeline-axis { position: absolute; left: 80px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--gold-pale), transparent); }
+  .timeline-item { display: flex; gap: 0; margin-bottom: 20px; position: relative; cursor: pointer; }
+  .timeline-week { width: 72px; text-align: right; padding-right: 16px; padding-top: 14px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); flex-shrink: 0; }
+  .timeline-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--gold-pale); background: var(--bg); flex-shrink: 0; margin-top: 12px; margin-left: -8px; position: relative; z-index: 1; transition: all 0.2s; }
+  .timeline-dot.done { background: var(--gold); border-color: var(--gold); }
+  .timeline-dot.inprog { background: var(--warn); border-color: var(--warn); animation: pulse 2s infinite; }
+  .timeline-dot.todo { background: var(--surface2); border-color: var(--muted); }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(201,122,58,0.4); } 50% { box-shadow: 0 0 0 6px rgba(201,122,58,0); } }
+  .timeline-card { flex: 1; margin-left: 16px; background: var(--surface); border: 1px solid var(--gold-pale); border-radius: 10px; padding: 14px 16px; transition: all 0.2s; }
+  .timeline-item:hover .timeline-card { border-color: var(--gold); background: var(--surface2); }
+  .tc-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .tc-icon { font-size: 18px; }
+  .tc-title { font-weight: 600; font-size: 14px; color: var(--cream); flex: 1; }
+  .tc-status { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 99px; }
+  .status-done { background: rgba(90,154,106,0.2); color: var(--success); }
+  .status-inprog { background: rgba(201,122,58,0.2); color: var(--warn); }
+  .status-todo { background: rgba(122,111,96,0.2); color: var(--muted); }
+  .tc-meta { display: flex; gap: 16px; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .mini-bar-track { height: 4px; background: var(--gold-pale); border-radius: 99px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 99px; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .task-card { background: var(--surface); border: 1px solid var(--gold-pale); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.25s; }
+  .task-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+  .card-stripe { height: 4px; }
+  .card-body { padding: 18px; }
+  .card-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .card-emoji { font-size: 24px; }
+  .card-info { flex: 1; }
+  .card-title { font-weight: 600; font-size: 14px; color: var(--cream); line-height: 1.3; margin-bottom: 4px; }
+  .card-dates { font-size: 11px; color: var(--muted); }
+  .card-progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .card-pct { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; min-width: 40px; }
+  .card-bar-track { flex: 1; height: 5px; background: var(--gold-pale); border-radius: 99px; overflow: hidden; }
+  .card-bar-fill { height: 100%; border-radius: 99px; }
+  .card-steps { display: flex; flex-direction: column; gap: 6px; }
+  .step-item { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; }
+  .step-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--muted); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; cursor: pointer; transition: all 0.15s; margin-top: 1px; }
+  .step-check.checked { background: var(--gold); border-color: var(--gold); color: #000; }
+  .step-text { color: var(--muted); line-height: 1.4; }
+  .step-text.checked { text-decoration: line-through; color: #4a4540; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--gold-pale); border-radius: 16px; max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 28px; position: relative; }
+  .modal-close { position: absolute; top: 16px; right: 16px; width: 28px; height: 28px; background: var(--surface2); border: 1px solid var(--gold-pale); border-radius: 50%; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all 0.2s; }
+  .modal-close:hover { color: var(--cream); border-color: var(--gold); }
+  .modal-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .modal-emoji { font-size: 32px; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--cream); line-height: 1.2; }
+  .modal-section { margin-bottom: 20px; }
+  .modal-section h3 { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--gold-pale); }
+  .modal-desc { font-size: 13px; color: #a09880; line-height: 1.7; }
+  .plan-step { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gold-pale); }
+  .plan-step:last-child { border-bottom: none; }
+  .plan-num { width: 22px; height: 22px; border-radius: 50%; background: var(--gold-pale); border: 1px solid var(--gold); color: var(--gold); font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .plan-text { font-size: 13px; color: #a09880; line-height: 1.5; }
+  .plan-text strong { color: var(--cream); }
+  .kpi-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .kpi-chip { background: var(--surface2); border: 1px solid var(--gold-pale); border-radius: 99px; padding: 4px 12px; font-size: 11px; color: var(--muted); }
+  .progress-edit { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .progress-edit input[type=range] { flex: 1; accent-color: var(--gold); height: 4px; }
+  .progress-edit-val { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold); min-width: 44px; text-align: right; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-pale); border-radius: 99px; }
+
+  .footer-logo {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    width: 64px;
+    height: 64px;
+    background-image: url('./download (5).png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.7;
+    z-index: 99;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">Plano de Implementação · 2026</div>
+  <h1>Pousada do <span>Xerife</span></h1>
+  <div class="header-sub">Roadmap de Implementação Operacional · 6 iniciativas estratégicas</div>
+</div>
+
+<div class="summary">
+  <div class="stat"><div class="stat-val" id="statTotal">6</div><div class="stat-lbl">Tasks</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat"><div class="stat-val" id="statDone">0</div><div class="stat-lbl">Concluídas</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat"><div class="stat-val" id="statInprog">0</div><div class="stat-lbl">Em andamento</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat"><div class="stat-val" id="statWeeks">12</div><div class="stat-lbl">Semanas</div></div>
+  <div class="stat-divider"></div>
+  <div class="overall-bar">
+    <div class="overall-bar-label">Progresso geral · <span id="overallPct">0</span>%</div>
+    <div class="bar-track"><div class="bar-fill" id="overallFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('timeline')">⏱ Linha do Tempo</div>
+  <div class="tab" onclick="switchTab('cards')">📋 Painel de Tasks</div>
+</div>
+
+<div class="content">
+  <div class="view active" id="view-timeline">
+    <div class="timeline">
+      <div class="timeline-axis"></div>
+      <div id="timeline-items"></div>
+    </div>
+  </div>
+  <div class="view" id="view-cards">
+    <div class="cards-grid" id="cards-grid"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="footer-logo"></div>
+
+<script>
+const TASKS = [
+  {
+    id: 0, emoji: '🌟', title: 'Coordenador de Inovação', color: '#c9a84c',
+    week: 'Sem 1–4', durationWeeks: 4,
+    description: 'Estudar, definir e implementar a função estratégica de Coordenador de Inovação na Pousada, com responsabilidades, rotina e indicadores claros.',
+    steps: [
+      { text: 'Estudo da Planilha de Indicadores de Desempenho' },
+      { text: 'Planejamento de Datas e Análise' },
+      { text: 'Reuniões com a Administração' },
+      { text: 'Automação com Jonas via CRM' },
+    ],
+    plan: [
+      { n: 1, title: 'Estudo da Planilha de Indicadores de Desempenho', desc: 'Analisar e compreender a estrutura atual da planilha de indicadores, seus formatos, dados coletados e gaps para a coordenação de inovação.' },
+      { n: 2, title: 'Planejamento de Datas e Análise', desc: 'Definir calendário para preenchimento periódico da planilha e estabelecer rituais de análise de dados com frequência quinzenal ou mensal.' },
+      { n: 3, title: 'Reuniões com a Administração', desc: 'Agendar encontros com a administração para alinhamento de prioridades, discussão de indicadores críticos e tomada de decisão baseada em dados.' },
+      { n: 4, title: 'Automação com Jonas via CRM', desc: 'Trabalhar com Jonas para automatizar a coleta de dados direto do CRM, eliminando preenchimento manual e garantindo atualização em tempo real.' },
+    ],
+    kpis: ['Nº projetos ativos', 'Reuniões de inovação/mês', 'NPS pós-implementação'],
+  },
+  {
+    id: 1, emoji: '✅', title: 'Check-list de Limpeza e Ordem Padrão de Arrumação', color: '#5a9a6a',
+    week: 'Sem 2–6', durationWeeks: 5,
+    description: 'Revisar, padronizar e enquadrar o check-list de limpeza com padrões de qualidade e auditabilidade, e cocriar junto com a equipe de limpeza uma sequência padronizada e eficiente de arrumação dos quartos, aumentando qualidade e reduzindo retrabalho.',
+    steps: [
+      { text: 'Validação com a área de limpeza' },
+      { text: 'Impressão dos papéis para deixar na lavanderia' },
+      { text: 'Incorporação do passo a passo com a área de limpeza' },
+      { text: 'Testar a eficiência da ordem de arrumação medindo os tempos após 1 mês de implementação' },
+      { text: 'Checar o consumo do frigobar' },
+      { text: 'Checar a validade dos produtos de frigobar dos quartos' },
+    ],
+    plan: [
+      { n: 1, title: 'Validação com a área de limpeza', desc: 'Apresentar e validar o check-list revisado junto com a equipe de limpeza, coletando feedback e garantindo que o documento atenda suas necessidades operacionais.' },
+      { n: 2, title: 'Impressão dos papéis para deixar na lavanderia', desc: 'Imprimir e disponibilizar cópias do check-list e guia de arrumação em locais estratégicos (copas de limpeza, lavanderia) para fácil acesso durante o trabalho.' },
+      { n: 3, title: 'Incorporação do passo a passo com a área de limpeza', desc: 'Integrar o passo a passo da ordem de arrumação ao dia a dia da equipe, realizando treinamentos práticos e acompanhamento inicial para garantir adesão.' },
+      { n: 4, title: 'Testar a eficiência da ordem de arrumação medindo os tempos após 1 mês de implementação', desc: 'Após 1 mês de uso, medir e analisar os tempos de arrumação, retrabalhos e conformidade para validar a eficiência da nova ordem e ajustar conforme necessário.' },
+      { n: 5, title: 'Checar o consumo do frigobar', desc: 'Implementar verificação diária do consumo de itens do frigobar durante a arrumação, anotando o que foi consumido para reposição e gerenciamento de estoque correto.' },
+      { n: 6, title: 'Checar a validade dos produtos de frigobar dos quartos', desc: 'Estabelecer rotina de verificação da validade dos produtos do frigobar, garantindo que nenhum item expirado permaneça disponível para os hóspedes e mantendo padrões de qualidade.' },
+    ],
+    kpis: ['% conformidade no check', 'Reclamações de limpeza/mês', 'Tempo médio de arrumação', 'Retrabalhos/semana', 'Satisfação da equipe (eNPS)'],
+  },
+  {
+    id: 2, emoji: '💼', title: 'Job Descriptions', color: '#9a5ac9',
+    week: 'Sem 4–7', durationWeeks: 4,
+    description: 'Documentar e comunicar claramente as funções, responsabilidades, rotinas e expectativas de cada área, ensuring alinhamento e clareza sobre o papel de cada funcionário na organização.',
+    steps: [
+      { text: 'Passar a Job Description de cada área para os funcionários' },
+      { text: 'Tirar dúvidas e fazer possíveis correções' },
+      { text: 'Verificar se as responsabilidades e deveres estão claros' },
+      { text: 'Verificar se as tarefas estão sendo colocadas em prática' },
+    ],
+    plan: [
+      { n: 1, title: 'Passar a Job Description de cada área para os funcionários', desc: 'Distribuir e apresentar documentos de Job Description para cada área (recepção, limpeza, serviços gerais, etc.), explicando claramente as funções, responsabilidades e rotina esperada.' },
+      { n: 2, title: 'Tirar dúvidas e fazer possíveis correções', desc: 'Abrir espaço para que os funcionários façam questionamentos, apontamentos e sugestões sobre suas atribuições. Coletar feedback e fazer ajustes necessários nos documentos.' },
+      { n: 3, title: 'Verificar se as responsabilidades e deveres estão claros', desc: 'Validar com cada área se as responsabilidades, deveres da rotina e os responsáveis diretos estão claramente compreendidos por todos os envolvidos. Realinhar se necessário.' },
+      { n: 4, title: 'Verificar se as tarefas estão sendo colocadas em prática', desc: 'Acompanhar a execução das tarefas conforme Job Description: primeiro contato respondido em menos de 1 hora para os leads, processo de arrumação dos quartos otimizado, serviços gerais eficiente e consciente do papel na gestão de imprevistos, responsabilidades comuns a todos os funcionários sendo seguidas.' },
+    ],
+    kpis: ['% KPIs preenchidos/semana', 'Desvios identificados/mês', 'Ações geradas por revisão'],
+  },
+  {
+    id: 3, emoji: '💛', title: 'Treinamento Customer Experience', color: '#c95a5a',
+    week: 'Sem 5–10', durationWeeks: 6,
+    description: 'Treinar toda a equipe em mentalidade e práticas de experiência do cliente, desde o acolhimento até a despedida, criando momentos memoráveis.',
+    steps: [
+      { text: 'Pesquisar treinamentos conforme Relatório de Otimizações' },
+      { text: 'Verificar o preço do treinamento' },
+      { text: 'Checar a disponibilidade dos funcionários' },
+      { text: 'Aplicar o treinamento e acompanhar impacto' },
+    ],
+    plan: [
+      { n: 1, title: 'Pesquisar treinamentos conforme Relatório de Otimizações', desc: 'Estudar as propostas listadas no Relatório de Otimizações e pesquisar os treinamentos de Customer Experience que mais agregam valor e se alinham com a situação atual da Pousada do Xerife.' },
+      { n: 2, title: 'Verificar o preço do treinamento', desc: 'Levantar os valores de diferentes opções de treinamento (presencial, online, consultoria customizada) e analisar o custo-benefício para a Pousada.' },
+      { n: 3, title: 'Checar a disponibilidade dos funcionários', desc: 'Mapear a disponibilidade de todos os funcionários para participar do treinamento, considerando os horários e períodos de menor fluxo na Pousada.' },
+      { n: 4, title: 'Aplicar o treinamento e acompanhar impacto', desc: 'Executar o treinamento e acompanhar os resultados através do feedback dos funcionários e indicador NPS. Caso não haja impacto esperado, traçar plano de ação para investigar as causas e reverter a situação.' },
+    ],
+    kpis: ['NPS antes/depois', 'Avaliações 5 estrelas/mês', '% reclamações resolvidas no mesmo dia'],
+  },
+  {
+    id: 4, emoji: '💬', title: 'Mensagens da Recepção', color: '#c9a84c',
+    week: 'Sem 9–12', durationWeeks: 4,
+    description: 'Criar e migrar todas as mensagens da recepção para um novo modelo de comunicação: mais caloroso, personalizado e alinhado à identidade da Pousada do Xerife.',
+    steps: [
+      { text: 'Análise das mensagens e estrutura proposta' },
+      { text: 'Criação de novas mensagens para reposição' },
+      { text: 'Validação das mensagens com os funcionários da recepção' },
+      { text: 'Trocar no sistema as mensagens antigas pelas mensagens novas' },
+    ],
+    plan: [
+      { n: 1, title: 'Análise das mensagens e estrutura proposta', desc: 'Fazer um levantamento completo das mensagens ativas em todos os canais (WhatsApp, e-mail, check-in digital, etc) e definir a estrutura proposta para as novas mensagens alinhada à identidade da Pousada do Xerife.' },
+      { n: 2, title: 'Criação de novas mensagens para reposição', desc: 'Elaborar todas as novas mensagens seguindo a estrutura proposta e o tom de voz definido, garantindo personalização, relevância e alinhamento com a marca.' },
+      { n: 3, title: 'Validação das mensagens com os funcionários da recepção', desc: 'Apresentar as mensagens propostas aos funcionários da recepção para feedback, aplicabilidade prática e ajustes conforme sugestões da equipe que as utilizará.' },
+      { n: 4, title: 'Trocar no sistema as mensagens antigas pelas mensagens novas', desc: 'Implementar todas as novas mensagens nos sistemas (OTA, WhatsApp Business, e-mail, check-in digital). Treinar recepção na utilização correta.' },
+    ],
+    kpis: ['% mensagens no novo padrão', 'Taxa de abertura de e-mails', 'Menções positivas à comunicação em reviews'],
+  },
+  {
+    id: 5, emoji: '📧', title: 'Cadência de Mensagens Pré-estadia', color: '#80c9a8',
+    week: 'Sem 7–12', durationWeeks: 6,
+    description: 'Implementar uma cadência de mensagens personalizadas no período pré-estadia para nutrir o cliente, aumentar engajamento e criar antecipação para sua chegada na Pousada.',
+    steps: [
+      { text: 'Validação das Mensagens para cadencia pré-estadia' },
+      { text: 'Implementação das mensagens no sistema' },
+      { text: 'Acompanhamento das reservas futuras' },
+      { text: 'Agendar a cadência de mensagem' },
+      { text: 'Passar o passo a passo para a recepção' },
+      { text: 'Colocar em prática para nutrir o cliente' },
+    ],
+    plan: [
+      { n: 1, title: 'Validação das Mensagens para cadencia pré-estadia', desc: 'Estudar o Relatório de Otimizações e validar as propostas de mensagens para a cadência pré-estadia, garantindo alinhamento com a estratégia de comunicação da Pousada do Xerife.' },
+      { n: 2, title: 'Implementação das mensagens no sistema', desc: 'Integrar e implementar as mensagens da cadência pré-estadia no sistema de CRM/reservas, configurando templates e variáveis para personalização automática.' },
+      { n: 3, title: 'Acompanhamento das reservas futuras', desc: 'Acompanhar as reservas futuras para calcular quanto tempo falta para cada hóspede ter seu período de estadia e determinar o timing de envio das mensagens.' },
+      { n: 4, title: 'Agendar a cadência de mensagem', desc: 'Agendar e configurar a cadência de mensagens de acordo com a quantidade de dias que faltam para a estadia (ex: 60 dias antes, 30 dias antes, 7 dias antes, 1 dia antes).' },
+      { n: 5, title: 'Passar o passo a passo para a recepção', desc: 'Documentar e apresentar o passo a passo da cadência de mensagens à equipe de recepção, explicando o propósito, frequência e como monitorar seu funcionamento.' },
+      { n: 6, title: 'Colocar em prática para nutrir o cliente', desc: 'Ativar a cadência de mensagens para começar a nutrir clientes no período pré-estadia, acompanhando métricas de engajamento e fazendo ajustes conforme necessário.' },
+    ],
+  },
+];
+
+let state = {
+  progresses: TASKS.map(() => 0),
+  stepsDone: TASKS.map(t => t.steps.map(() => false)),
+};
+
+function getStatus(pct) {
+  if (pct === 100) return 'done';
+  if (pct > 0) return 'inprog';
+  return 'todo';
+}
+function statusLabel(s) {
+  return s === 'done' ? 'Concluída' : s === 'inprog' ? 'Em andamento' : 'A fazer';
+}
+function statusClass(s) {
+  return s === 'done' ? 'status-done' : s === 'inprog' ? 'status-inprog' : 'status-todo';
+}
+
+function updateSummary() {
+  const progs = state.progresses;
+  const done = progs.filter(p => p === 100).length;
+  const inprog = progs.filter(p => p > 0 && p < 100).length;
+  const overall = Math.round(progs.reduce((a, b) => a + b, 0) / progs.length);
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statInprog').textContent = inprog;
+  document.getElementById('overallPct').textContent = overall;
+  document.getElementById('overallFill').style.width = overall + '%';
+}
+
+function renderTimeline() {
+  document.getElementById('timeline-items').innerHTML = TASKS.map((t, i) => {
+    const pct = state.progresses[i];
+    const st = getStatus(pct);
+    return `<div class="timeline-item" onclick="openModal(${i})">
+      <div class="timeline-week">1-${t.durationWeeks} semanas</div>
+      <div class="timeline-dot ${st}"></div>
+      <div class="timeline-card">
+        <div class="tc-header">
+          <div class="tc-icon">${t.emoji}</div>
+          <div class="tc-title">${t.title}</div>
+          <div class="tc-status ${statusClass(st)}">${statusLabel(st)}</div>
+        </div>
+        <div class="tc-meta">
+          <span>📅 ${t.durationWeeks} semanas</span>
+          <span>📌 ${t.steps.length} etapas</span>
+          <span style="color:${t.color}">${pct}%</span>
+        </div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%;background:${t.color}"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCards() {
+  document.getElementById('cards-grid').innerHTML = TASKS.map((t, i) => {
+    const pct = state.progresses[i];
+    const stepsHtml = t.steps.map((s, j) => {
+      const done = state.stepsDone[i][j];
+      return `<div class="step-item">
+        <div class="step-check ${done ? 'checked' : ''}" onclick="toggleStep(event,${i},${j})">${done ? '✓' : ''}</div>
+        <div class="step-text ${done ? 'checked' : ''}">${s.text}</div>
+      </div>`;
+    }).join('');
+    return `<div class="task-card">
+      <div class="card-stripe" style="background:${t.color}"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-emoji">${t.emoji}</div>
+          <div class="card-info">
+            <div class="card-title">${t.title}</div>
+            <div class="card-dates">1-${t.durationWeeks} semanas</div>
+          </div>
+        </div>
+        <div class="card-progress-row">
+          <div class="card-pct" style="color:${t.color}">${pct}%</div>
+          <div class="card-bar-track"><div class="card-bar-fill" style="width:${pct}%;background:${t.color}"></div></div>
+        </div>
+        <div class="card-steps">${stepsHtml}</div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--gold-pale)">
+          <div style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Progresso</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <input type="range" min="0" max="100" value="${pct}" oninput="updateProgress(${i},this.value,this)" style="flex:1;accent-color:${t.color}" onclick="event.stopPropagation()">
+            <span style="font-size:12px;color:${t.color};min-width:32px;text-align:right">${pct}%</span>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <button onclick="openModal(${i})" style="width:100%;padding:8px;background:var(--surface2);border:1px solid var(--gold-pale);border-radius:8px;color:var(--gold);font-size:12px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;font-family:inherit">Ver Plano de Implementação →</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleStep(e, taskIdx, stepIdx) {
+  e.stopPropagation();
+  state.stepsDone[taskIdx][stepIdx] = !state.stepsDone[taskIdx][stepIdx];
+  const total = state.stepsDone[taskIdx].length;
+  const done = state.stepsDone[taskIdx].filter(Boolean).length;
+  state.progresses[taskIdx] = Math.round((done / total) * 100);
+  refreshAll();
+}
+
+function updateProgress(idx, val, el) {
+  state.progresses[idx] = parseInt(val);
+  el.nextElementSibling.textContent = val + '%';
+  updateSummary();
+  renderTimeline();
+}
+
+function refreshAll() {
+  updateSummary();
+  renderTimeline();
+  renderCards();
+}
+
+function openModal(idx) {
+  const t = TASKS[idx];
+  const planHtml = t.plan.map(p => `<div class="plan-step"><div class="plan-num">${p.n}</div><div class="plan-text"><strong>${p.title}</strong><br>${p.desc}</div></div>`).join('');
+  const stepsHtml = t.steps.map((s, j) => {
+    const done = state.stepsDone[idx][j];
+    return `<div class="step-item" style="cursor:pointer;padding:8px;border-radius:6px;transition:all 0.15s;background:${done ? 'rgba(90,154,106,0.1)' : 'transparent'}" onclick="toggleStepModal(event,${idx},${j})">
+      <div class="step-check ${done ? 'checked' : ''}" style="cursor:pointer">${done ? '✓' : ''}</div>
+      <div class="step-text ${done ? 'checked' : ''}">${s.text}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-header"><div class="modal-emoji">${t.emoji}</div><div class="modal-title">${t.title}</div></div>
+    <div class="modal-section">
+      <h3>Visão Geral</h3>
+      <p class="modal-desc">${t.description}</p>
+      <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--muted)">⏱ Duração: <strong style="color:var(--cream)">${t.durationWeeks} semanas</strong></span>
+      </div>
+    </div>
+    <div class="modal-section">
+      <h3>Etapas da Tarefa</h3>
+      <div class="card-steps">${stepsHtml}</div>
+    </div>
+    <div class="modal-section"><h3>Plano de Implementação</h3>${planHtml}</div>
+    <div class="modal-section">
+      <h3>Ajustar Progresso</h3>
+      <div class="progress-edit">
+        <input type="range" id="modal-range-${idx}" min="0" max="100" value="${state.progresses[idx]}" oninput="updateProgressModal(${idx},this.value)" style="accent-color:${t.color}">
+        <div class="progress-edit-val" id="modal-pct-${idx}">${state.progresses[idx]}%</div>
+      </div>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function toggleStepModal(e, taskIdx, stepIdx) {
+  e.stopPropagation();
+  state.stepsDone[taskIdx][stepIdx] = !state.stepsDone[taskIdx][stepIdx];
+  const total = state.stepsDone[taskIdx].length;
+  const done = state.stepsDone[taskIdx].filter(Boolean).length;
+  state.progresses[taskIdx] = Math.round((done / total) * 100);
+  openModal(taskIdx);
+  refreshAll();
+}
+
+function updateProgressModal(idx, val) {
+  state.progresses[idx] = parseInt(val);
+  document.getElementById('modal-pct-' + idx).textContent = val + '%';
+  updateSummary(); renderTimeline(); renderCards();
+}
+
+function closeModal(e) { if (e.target === document.getElementById('modal-overlay')) closeModalBtn(); }
+function closeModalBtn() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ['timeline','cards'][i] === name));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+}
+
+refreshAll();
+</script>
+</body>
+</html>
